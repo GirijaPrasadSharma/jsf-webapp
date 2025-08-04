@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Student Form</title>
+</h:head>
+<h:body>
+    <h:form id="form">
+        <h3>Student Form</h3>
+        <p:panelGrid columns="2">
+            <p:outputLabel value="Name"/>
+            <p:inputText value="#{studentBean.student.name}" required="true"/>
+            <p:outputLabel value="Address"/>
+            <p:inputText value="#{studentBean.student.address}" required="true"/>
+            <p:outputLabel value="Class"/>
+
+            <p:selectOneMenu id="classDropdown" value="#{studentBean.student.studentClass}">
+                <f:selectItem itemLabel="--Select--" itemValue="" />
+                <f:selectItems value="#{studentBean.classList}" var="cls"
+                               itemValue="#{cls}" itemLabel="#{cls}" />
+
+                <!-- FIX: process="@this" ensures the new value is available to bean immediately -->
+                <p:ajax listener="#{studentBean.onClassChange}"
+                        update="@form"
+                        process="@this" />
+            </p:selectOneMenu>
+
+            <p:outputLabel value="Subject"/>
+            <p:selectOneMenu value="#{studentBean.student.subject}">
+                <f:selectItem itemLabel="--Select--" itemValue="" />
+                <f:selectItems value="#{studentBean.subjectList}" />
+            </p:selectOneMenu>
+        </p:panelGrid>
+
+        <p:commandButton value="Save" action="#{studentBean.save}" update="@form"/>
+
+        <h3>Student Table</h3>
+        <p:dataTable value="#{studentBean.students}" var="s" editable="true">
+            <p:column headerText="Name">#{s.name}</p:column>
+            <p:column headerText="Address">#{s.address}</p:column>
+            <p:column headerText="Class">#{s.studentClass}</p:column>
+            <p:column headerText="Subject">#{s.subject}</p:column>
+            <p:column headerText="Action">
+                <p:commandButton value="Edit" oncomplete="PF('dlg').show()" actionListener="#{studentBean.edit(s)}" update=":editForm"/>
+                <p:commandButton value="Delete" action="#{studentBean.delete(s)}" update="@form"/>
+            </p:column>
+        </p:dataTable>
+    </h:form>
+
+    <!-- Edit Dialog -->
+    <p:dialog header="Edit Student" widgetVar="dlg" modal="true" closable="true">
+        <h:form id="editForm">
+            <p:panelGrid columns="2">
+                <p:outputLabel value="Name"/>
+                <p:inputText value="#{studentBean.selectedStudent.name}" />
+
+                <p:outputLabel value="Address"/>
+                <p:inputText value="#{studentBean.selectedStudent.address}" />
+
+                <p:outputLabel value="Class"/>
+
+                <p:selectOneMenu id="classDropdown" value="#{studentBean.selectedStudent.studentClass}">
+                    <f:selectItem itemLabel="--Select--" itemValue="" />
+                    <f:selectItems value="#{studentBean.classList}" var="cls"
+                                   itemValue="#{cls}" itemLabel="#{cls}" />
+
+                    <!-- FIX: process="@this" ensures the new value is available to bean immediately -->
+                    <p:ajax listener="#{studentBean.onClassChange}"
+                            update="@form"
+                            process="@this" />
+                </p:selectOneMenu>
+
+                <p:outputLabel value="Subject"/>
+                <p:selectOneMenu value="#{studentBean.selectedStudent.subject}">
+                    <f:selectItems value="#{studentBean.subjectList}" />
+                </p:selectOneMenu>
+            </p:panelGrid>
+            <p:commandButton value="Update" action="#{studentBean.update}" oncomplete="PF('dlg').hide()" update=":editForm :form"/>
+        </h:form>
+    </p:dialog>
+</h:body>
+</html>
